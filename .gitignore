@@ -1,3 +1,22 @@
-src/node_modules/
+# Node.js
+node_modules/
+npm-debug.log*
+yarn-error.log*
+
+# AWS SAM
+.aws-sam/
+
+# Sistema operativo y editores
+.vscode/
+.idea/
+.DS_Store
+
+# Variables de entorno (nunca subir credenciales/secretos)
 .env
+.env.*
+
+# Documentacion interna / material de referencia (no se publica en el repo)
 doc/
+
+# Reglas de Cursor (contexto local, no se sube al repo)
+.cursor/
