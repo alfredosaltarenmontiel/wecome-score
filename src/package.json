@@ -1,0 +1,30 @@
+{
+  "name": "wecome-score",
+  "version": "1.0.0",
+  "description": "Motor de score alternativo para Credito/Anticipo de Nomina (AWS Lambda + Express).",
+  "main": "index.js",
+  "engines": {
+    "node": ">=24.0.0"
+  },
+  "scripts": {
+    "start:local": "node index.js",
+    "test": "jest",
+    "simulate": "node simulators/simulate.js",
+    "simulate:preauth": "node simulators/simulatePreauth.js"
+  },
+  "keywords": [
+    "payroll-credit",
+    "scoring",
+    "lambda",
+    "express"
+  ],
+  "license": "UNLICENSED",
+  "private": true,
+  "dependencies": {
+    "express": "^5.2.1",
+    "serverless-http": "^4.0.0"
+  },
+  "devDependencies": {
+    "jest": "^30.4.2"
+  }
+}
