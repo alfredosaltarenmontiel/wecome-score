@@ -1,0 +1,16 @@
+version: 0.2
+
+env:
+  variables:
+    SAM_CLI_TELEMETRY: "0"
+
+phases:
+
+  build:
+    commands:
+      - sam validate
+      - sam build
+
+  post_build:
+    commands:
+      - sam deploy --config-file samconfig.toml

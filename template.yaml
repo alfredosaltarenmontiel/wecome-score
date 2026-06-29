@@ -1,0 +1,97 @@
+AWSTemplateFormatVersion: '2010-09-09'
+Transform: AWS::Serverless-2016-10-31
+Description: Corporate Lambda Template
+
+Parameters:
+  FunctionName:
+    Type: String
+    Default: lambda-template
+    Description: Name of the Lambda function
+
+  Timeout:
+    Type: Number
+    Default: 10
+    Description: Timeout for the Lambda function
+
+  LayerArns:
+    Type: CommaDelimitedList
+    Default: "NONE"
+    Description: Comma-separated list of layer ARNs or NONE
+
+  EnableVpc:
+    Type: String
+    AllowedValues:
+      - "true"
+      - "false"
+    Description: Whether to enable VPC access for the Lambda function
+    Default: "false"
+
+  SubnetIds:
+    Type: CommaDelimitedList
+    Default: "NONE"
+    Description: Comma-separated list of subnet IDs or NONE
+
+  SecurityGroupIds:
+    Type: CommaDelimitedList
+    Default: "NONE"
+    Description: Comma-separated list of security group IDs or NONE
+  
+Conditions:
+  HasLayers: !Not
+    - !Equals
+      - !Select [0, !Ref LayerArns]
+      - "NONE"
+
+  UseVpc: !Equals
+    - !Ref EnableVpc
+    - "true"
+
+Resources:
+  LambdaExecutionRole:
+    Type: AWS::IAM::Role
+
+    Properties:
+      RoleName: !Sub "${FunctionName}-role"
+
+      AssumeRolePolicyDocument:
+        Version: '2012-10-17'
+
+        Statement:
+          - Effect: Allow
+
+            Principal:
+              Service:
+                - lambda.amazonaws.com
+
+            Action:
+              - sts:AssumeRole
+
+      ManagedPolicyArns:
+        - arn:aws:iam::aws:policy/service-role/AWSLambdaBasicExecutionRole
+        - arn:aws:iam::aws:policy/service-role/AWSLambdaVPCAccessExecutionRole
+
+  LambdaFunction:
+    Type: AWS::Serverless::Function
+
+    Properties:
+      Runtime: python3.13
+      Handler: app.lambda_handler
+      FunctionName: !Ref FunctionName
+
+      Role: !GetAtt LambdaExecutionRole.Arn
+      
+      CodeUri: src/
+
+      Timeout: !Ref Timeout
+
+      Layers: !If
+        - HasLayers
+        - !Ref LayerArns
+        - !Ref AWS::NoValue
+
+      VpcConfig: !If
+        - UseVpc
+        - 
+          SecurityGroupIds: !Ref SecurityGroupIds
+          SubnetIds: !Ref SubnetIds
+        - !Ref AWS::NoValue
