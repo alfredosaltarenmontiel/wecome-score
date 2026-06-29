@@ -55,20 +55,6 @@ Crear un nuevo repositorio utilizando esta plantilla corporativa.
 
 Modificar directamente en `template.yaml`:
 
-### Python
-
-```yaml
-Runtime: python3.13
-Handler: app.lambda_handler
-```
-
-Archivo esperado:
-
-```text
-src/
-└── app.py
-```
-
 ### Node.js
 
 ```yaml
@@ -94,14 +80,6 @@ src/
 ```
 
 Ejemplos:
-
-### Python
-
-```text
-src/
-├── app.py
-└── requirements.txt
-```
 
 ### Node.js
 
@@ -439,15 +417,6 @@ Estas variables deben configurarse directamente en AWS Lambda o mediante los mec
 ## Archivo .gitignore
 
 Se recomienda ignorar los siguientes archivos y directorios:
-
-### Python
-
-```text
-__pycache__/
-*.pyc
-.venv/
-venv/
-```
 
 ### Node.js
 

@@ -74,8 +74,8 @@ Resources:
     Type: AWS::Serverless::Function
 
     Properties:
-      Runtime: python3.13
-      Handler: app.lambda_handler
+      Runtime: nodejs24.x
+      Handler: index.handler
       FunctionName: !Ref FunctionName
 
       Role: !GetAtt LambdaExecutionRole.Arn

@@ -2,11 +2,11 @@ version = 0.1
 
 [default.deploy.parameters]
 
-stack_name = "$stack_name"
+stack_name = "wecome-score-lambda-stack"
 
 parameter_overrides = [
-    "FunctionName=$functionName",
-    "Timeout=$timeOut",
+    "FunctionName=wecome-score",
+    "Timeout=30",
     "LayerArns=NONE",
     "EnableVpc=false",
     "SubnetIds=NONE",
