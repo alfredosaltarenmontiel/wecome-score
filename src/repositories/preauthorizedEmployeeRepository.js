@@ -74,12 +74,24 @@ function normalizeEmployerId(value) {
   return String(value || '').trim().toUpperCase();
 }
 
+/**
+ * Obtiene todos los empleados preautorizados de una empresa afiliada.
+ * @param {string} employerId Identificador de la empresa.
+ * @returns {Promise<import('../jsdoc/types').PreauthorizedEmployee[]>}
+ */
 async function findRowsByEmployer(employerId) {
   const target = normalizeEmployerId(employerId);
   if (!target) return [];
   return SEED.filter((row) => normalizeEmployerId(row.employerId) === target);
 }
 
+/**
+ * Busca un empleado por clave sin validar estatus ni vigencia.
+ * @param {object} params Parametros de busqueda.
+ * @param {string} params.employerId Empresa afiliada.
+ * @param {string} params.employeeKey Numero de empleado, RFC o CURP.
+ * @returns {Promise<import('../jsdoc/types').PreauthorizedEmployee|null>}
+ */
 async function findRaw({ employerId, employeeKey }) {
   const rows = await findRowsByEmployer(employerId);
   const key = normalizeEmployeeKey(employeeKey);

@@ -1,17 +1,34 @@
 'use strict';
 
+/**
+ * @file Middlewares de validacion de entrada para los endpoints de payroll credit.
+ */
+
 const { AppError } = require('./errorHandler');
 
+/** @type {import('../jsdoc/types').PaymentFrequency[]} */
 const SUPPORTED_FREQUENCIES = ['SEMANAL', 'QUINCENAL', 'MENSUAL'];
 
+/**
+ * @param {unknown} value
+ * @returns {value is string}
+ */
 function isNonEmptyString(value) {
   return typeof value === 'string' && value.trim().length > 0;
 }
 
+/**
+ * @param {unknown} value
+ * @returns {value is number}
+ */
 function isPositiveNumber(value) {
   return typeof value === 'number' && Number.isFinite(value) && value > 0;
 }
 
+/**
+ * Valida query params de GET /preauthorization (employerId, employeeKey).
+ * @type {import('express').RequestHandler}
+ */
 function validatePreauthQuery(req, res, next) {
   const errors = [];
   const { employerId, employeeKey } = req.query;
@@ -23,6 +40,10 @@ function validatePreauthQuery(req, res, next) {
   return next();
 }
 
+/**
+ * Valida el body de POST /applications/evaluate.
+ * @type {import('express').RequestHandler}
+ */
 function validateEvaluateBody(req, res, next) {
   const errors = [];
   const body = req.body || {};

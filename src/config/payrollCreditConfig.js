@@ -13,6 +13,10 @@
 // Grilla generada: bruto inicia en 8000 con tasa efectiva 5% y aumenta +1000 de
 // bruto y +0.472% de tasa por escalon, con tope de tasa en 0.30016, hasta 317000.
 // neto = bruto * (1 - tasaEfectiva).
+/**
+ * Genera la grilla de sueldos netos del Excel (8000 a 317000, paso 1000).
+ * @returns {{ grossMonthlySalary: number, effectiveRate: number, netMonthlySalary: number }[]}
+ */
 function buildNetSalaryTable() {
   const startGross = 8000;
   const endGross = 317000;

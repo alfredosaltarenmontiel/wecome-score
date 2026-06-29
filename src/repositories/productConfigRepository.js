@@ -1,13 +1,20 @@
 'use strict';
 
+/**
+ * @file Repositorio de configuracion del producto PAYROLL_CREDIT.
+ */
+
 const localConfig = require('../config/payrollCreditConfig');
 
 /**
- * Devuelve la configuracion activa del producto.
- *
- * Para desarrollo/pruebas retorna la configuracion local versionada. En
- * produccion esta capa debe leer las tablas configurables desde el core/backoffice
- * (por producto, empresa y fecha de vigencia) y construir el mismo objeto config.
+ * Obtiene la configuracion activa del producto para una evaluacion.
+ * En desarrollo retorna payrollCreditConfig.js; en produccion debe consultar el core/DB.
+ * @param {object} [params] Criterios de busqueda de configuracion.
+ * @param {string} [params.productCode] Codigo del producto (default PAYROLL_CREDIT).
+ * @param {string} [params.employerId] Empresa afiliada (reservado para config por empresa).
+ * @param {Date} [params.date] Fecha de vigencia (reservado para versionado).
+ * @returns {Promise<object>} Objeto de configuracion consumido por evaluatePayrollCredit.
+ * @throws {Error} Si no existe configuracion para el productCode solicitado.
  */
 async function getActiveConfig({ productCode = 'PAYROLL_CREDIT' } = {}) {
   if (productCode !== localConfig.productCode) {

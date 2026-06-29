@@ -2,10 +2,11 @@
 
 /**
  * Pago periodico de una anualidad (equivalente a PMT de Excel).
- * @param {number} rate  Tasa por periodo (decimal).
- * @param {number} nper  Numero de periodos.
- * @param {number} pv    Valor presente (monto del prestamo, positivo).
- * @returns {number} Pago por periodo (positivo).
+ * @param {number} rate Tasa por periodo en decimal (ej. 0.0225 = 2.25%).
+ * @param {number} nper Numero total de periodos de pago.
+ * @param {number} pv Valor presente del prestamo (monto, positivo).
+ * @returns {number} Cuota fija por periodo (positiva).
+ * @throws {Error} Si nper es menor o igual a cero.
  */
 function pmt(rate, nper, pv) {
   if (nper <= 0) throw new Error('pmt: nper debe ser mayor que 0');
@@ -15,10 +16,11 @@ function pmt(rate, nper, pv) {
 
 /**
  * Valor presente de una anualidad (equivalente a PV de Excel).
- * @param {number} rate    Tasa por periodo (decimal).
- * @param {number} nper    Numero de periodos.
- * @param {number} payment Pago por periodo (positivo).
- * @returns {number} Valor presente (positivo).
+ * @param {number} rate Tasa por periodo en decimal.
+ * @param {number} nper Numero total de periodos.
+ * @param {number} payment Pago fijo por periodo (positivo).
+ * @returns {number} Monto maximo financiable dado el pago y la tasa.
+ * @throws {Error} Si nper es menor o igual a cero.
  */
 function pv(rate, nper, payment) {
   if (nper <= 0) throw new Error('pv: nper debe ser mayor que 0');
@@ -45,15 +47,15 @@ function nextPaymentDate(date, { daysStep, monthsStep }) {
 }
 
 /**
- * Construye la tabla de amortizacion base (capital + intereses, sin seguros).
- * @param {object} params
- * @param {number} params.rate         Tasa por periodo.
- * @param {number} params.numberOfPayments Numero de pagos.
- * @param {number} params.principal    Monto del prestamo.
- * @param {string} [params.startDate]  Fecha de inicio (YYYY-MM-DD).
- * @param {number} [params.daysStep]   Dias entre pagos (semanal/quincenal).
- * @param {number} [params.monthsStep] Meses entre pagos (mensual).
- * @returns {Array<object>} Filas de la tabla de amortizacion.
+ * Construye la tabla de amortizacion base (capital + intereses, sin seguros ni IVA).
+ * @param {object} params Parametros del prestamo.
+ * @param {number} params.rate Tasa de interes por periodo.
+ * @param {number} params.numberOfPayments Cantidad de pagos.
+ * @param {number} params.principal Monto del credito.
+ * @param {string} [params.startDate] Fecha del primer pago (YYYY-MM-DD).
+ * @param {number} [params.daysStep] Incremento en dias entre pagos (semanal/quincenal).
+ * @param {number} [params.monthsStep] Incremento en meses entre pagos (mensual).
+ * @returns {import('../jsdoc/types').AmortizationRow[]} Filas ordenadas por numero de pago.
  */
 function buildAmortizationSchedule({ rate, numberOfPayments, principal, startDate, daysStep, monthsStep }) {
   const payment = pmt(rate, numberOfPayments, principal);

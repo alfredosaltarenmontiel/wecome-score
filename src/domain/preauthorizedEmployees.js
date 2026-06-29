@@ -1,15 +1,25 @@
 'use strict';
 
 /**
- * Logica de la lista preautorizada (primer knockout del onboarding).
+ * @file Logica de la lista preautorizada (primer knockout del onboarding).
  * Valida existencia, estatus y vigencia, y construye el input del motor a partir
- * de los datos laborales fijos (provenientes de la empresa afiliada).
+ * de los datos laborales fijos provenientes de la empresa afiliada.
  */
 
+/**
+ * Normaliza una clave de empleado para busqueda (trim + mayusculas).
+ * @param {string|number|null|undefined} value Numero de empleado, RFC o CURP.
+ * @returns {string} Clave normalizada o cadena vacia.
+ */
 function normalizeEmployeeKey(value) {
   return String(value || '').trim().toUpperCase();
 }
 
+/**
+ * Construye un indice en memoria para busqueda O(1) por employeeNumber, RFC o CURP.
+ * @param {import('../jsdoc/types').PreauthorizedEmployee[]} rows Filas de la lista preautorizada.
+ * @returns {Map<string, import('../jsdoc/types').PreauthorizedEmployee>} Indice clave -> empleado.
+ */
 function buildPreauthorizedEmployeeIndex(rows) {
   const index = new Map();
 
@@ -45,6 +55,13 @@ function buildPreauthorizedEmployeeIndex(rows) {
   return index;
 }
 
+/**
+ * Busca un empleado en el indice y valida estatus ACTIVE y vigencia de fechas.
+ * @param {Map<string, import('../jsdoc/types').PreauthorizedEmployee>} index Indice de empleados.
+ * @param {string} lookupValue Clave de busqueda (employeeNumber, RFC o CURP).
+ * @param {Date} [today] Fecha de referencia para validar vigencia.
+ * @returns {import('../jsdoc/types').PreauthLookupResult}
+ */
 function findPreauthorizedEmployee(index, lookupValue, today = new Date()) {
   const employee = index.get(normalizeEmployeeKey(lookupValue));
   if (!employee) return { found: false, reason: 'EMPLOYEE_NOT_PREAUTHORIZED' };
@@ -64,6 +81,12 @@ function findPreauthorizedEmployee(index, lookupValue, today = new Date()) {
   return { found: true, employee };
 }
 
+/**
+ * Combina datos laborales fijos del empleado con los datos variables de la solicitud.
+ * @param {import('../jsdoc/types').PreauthorizedEmployee} employee Registro preautorizado.
+ * @param {import('../jsdoc/types').PayrollCreditRequest} request Datos variables del front.
+ * @returns {import('../jsdoc/types').PayrollCreditInput} Entrada lista para el motor.
+ */
 function buildPayrollCreditInputFromPreauthorizedEmployee(employee, request) {
   return {
     applicantName: employee.applicantName,

@@ -4,6 +4,10 @@ const express = require('express');
 const payrollCreditRoutes = require('./routes/payrollCreditRoutes');
 const { notFoundHandler, errorHandler } = require('./middlewares/errorHandler');
 
+/**
+ * Crea y configura la aplicacion Express del servicio wecome-score.
+ * @returns {import('express').Express} Instancia de Express con rutas y manejo de errores.
+ */
 function createApp() {
   const app = express();
 

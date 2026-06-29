@@ -1,12 +1,25 @@
 'use strict';
 
+/**
+ * @file Motor de score y pricing para credito de nomina.
+ * Replica la logica del Excel "Credito de Nomina.xlsm".
+ */
+
 const defaultConfig = require('../config/payrollCreditConfig');
 const { pmt, pv, buildAmortizationSchedule } = require('./financial');
 
+/**
+ * Error de dominio del motor con codigo estable para traduccion HTTP.
+ */
 class EngineError extends Error {
+  /**
+   * @param {string} message Descripcion del error.
+   * @param {string} code Codigo estable (ej. UNSUPPORTED_FREQUENCY).
+   */
   constructor(message, code) {
     super(message);
     this.name = 'EngineError';
+    /** @type {string} */
     this.code = code;
   }
 }
@@ -19,6 +32,11 @@ function normalizeText(value) {
     .replace(/[\u0300-\u036f]/g, '');
 }
 
+/**
+ * Normaliza la frecuencia de pago a un codigo canonico.
+ * @param {string} value Valor recibido (acepta alias en ingles).
+ * @returns {import('../jsdoc/types').PaymentFrequency|null} Codigo canonico o null si no es soportada.
+ */
 function normalizeFrequency(value) {
   const key = normalizeText(value).toUpperCase();
   const map = {
@@ -57,6 +75,13 @@ function lookupByLowerBound(value, rows, fromKey, valueKey) {
   return match ? match[valueKey] : rows[0][valueKey];
 }
 
+/**
+ * Estima el sueldo neto mensual a partir del bruto usando la tabla configurada.
+ * Equivalente a XLOOKUP con modo "valor anterior" del Excel.
+ * @param {number} grossMonthlySalary Sueldo bruto mensual.
+ * @param {object} config Configuracion del producto con netSalaryTable.
+ * @returns {number} Sueldo neto mensual estimado.
+ */
 function estimateNetMonthlySalary(grossMonthlySalary, config) {
   const table = config.netSalaryTable;
   let match = null;
@@ -69,6 +94,12 @@ function estimateNetMonthlySalary(grossMonthlySalary, config) {
   return (match || table[0]).netMonthlySalary;
 }
 
+/**
+ * Calcula las tres probabilidades de rotacion y su promedio.
+ * @param {import('../jsdoc/types').PayrollCreditInput} input Entrada del motor.
+ * @param {object} config Configuracion con tablas de rotacion.
+ * @returns {{ byAge: number, bySalary: number, bySeniority: number, average: number }}
+ */
 function lookupRotation(input, config) {
   const byAge = lookupAgeRotation(input.age, config.rotationByAgeTable);
   const bySalary = lookupByLowerBound(
@@ -96,6 +127,12 @@ function lookupAgeRotation(age, table) {
   return table[table.length - 1].probability;
 }
 
+/**
+ * Calcula finiquito, liquidacion neta y cobertura X (liquidacion / monto solicitado).
+ * @param {import('../jsdoc/types').PayrollCreditInput} input Entrada del motor.
+ * @param {object} config Configuracion (umaDaily, severanceDeductionRate).
+ * @returns {{ dailySalary: number, totalSettlement: number, totalSeverance: number, grossTotal: number, deductions: number, netLiquidation: number, coverage: number }}
+ */
 function calculateSeverance(input, config) {
   const dailySalary = input.grossMonthlySalary / 30;
   const pendingVacationDays = input.pendingVacationDays || 0;
@@ -130,6 +167,13 @@ function calculateSeverance(input, config) {
   };
 }
 
+/**
+ * Calcula score consolidado, score ajustado por rotacion y perfil de riesgo.
+ * @param {import('../jsdoc/types').PayrollCreditInput} input Entrada del motor.
+ * @param {object} config Configuracion del producto.
+ * @returns {{ profile: import('../jsdoc/types').RiskProfile, netMonthlySalary: number, severance: object, components: object, consolidatedScore: number, rotation: object, adjustedScore: number }}
+ * @throws {EngineError} Si el historial crediticio no esta mapeado.
+ */
 function calculateProfile(input, config) {
   const netMonthlySalary = estimateNetMonthlySalary(input.grossMonthlySalary, config);
   const severance = calculateSeverance(input, config);
@@ -173,6 +217,12 @@ function calculateProfile(input, config) {
   };
 }
 
+/**
+ * Asigna perfil A/B/C/D segun el score ajustado y los cortes configurados.
+ * @param {number} score Score ajustado por rotacion (menor = mejor).
+ * @param {{ aMax: number, bMax: number, cMax: number }} cutoffs Cortes de perfil.
+ * @returns {import('../jsdoc/types').RiskProfile}
+ */
 function determineProfile(score, cutoffs) {
   if (score <= cutoffs.aMax) return 'A';
   if (score <= cutoffs.bMax) return 'B';
@@ -189,10 +239,11 @@ function pickInsuranceRates(amount, config) {
 }
 
 /**
- * Evalua una solicitud de credito de nomina.
- * @param {object} input  Datos del solicitante + solicitud.
- * @param {object} [config] Configuracion versionada del producto.
- * @returns {object} Decision, perfil, capacidad, pricing y amortizacion.
+ * Evalua una solicitud de credito de nomina de punta a punta.
+ * @param {import('../jsdoc/types').PayrollCreditInput} input Datos del solicitante y la solicitud.
+ * @param {object} [config] Configuracion versionada del producto (default: payrollCreditConfig local).
+ * @returns {object} Resultado con decision, perfil, capacidad, pricing y amortizationSchedule.
+ * @throws {EngineError} Si la frecuencia o el historial crediticio no son soportados.
  */
 function evaluatePayrollCredit(input, config = defaultConfig) {
   const frequency = normalizeFrequency(input.paymentFrequency);

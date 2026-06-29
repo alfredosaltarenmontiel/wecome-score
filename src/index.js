@@ -1,8 +1,13 @@
 'use strict';
 
+/**
+ * @file Punto de entrada para AWS Lambda y ejecucion local.
+ */
+
 const serverless = require('serverless-http');
 const app = require('./app');
 
+/** Handler exportado para AWS Lambda (template.yaml: index.handler). */
 const handler = serverless(app);
 
 module.exports.handler = handler;
